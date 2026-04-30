@@ -3,6 +3,7 @@ import MetricCard from './components/MetricCard.jsx';
 import DayOfWeekChart from './components/DayOfWeekChart.jsx';
 import BusinessHoursChart from './components/BusinessHoursChart.jsx';
 import AgentChart from './components/AgentChart.jsx';
+import { getMetrics } from './lib/metrics.js';
 
 const MONTH_NAMES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -21,19 +22,13 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/metrics')
-      .then(r => {
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        return r.json();
-      })
-      .then(data => {
-        setMetrics(data);
-        setLoading(false);
-      })
-      .catch(err => {
-        setError(err.message);
-        setLoading(false);
-      });
+    try {
+      setMetrics(getMetrics());
+      setLoading(false);
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
   }, []);
 
   if (loading) {
@@ -47,11 +42,7 @@ export default function App() {
   if (error) {
     return (
       <div className="page">
-        <div className="status status--error">
-          Falha ao carregar métricas: {error}
-          <br />
-          Verifique se o backend está rodando em http://localhost:3001
-        </div>
+        <div className="status status--error">Falha ao carregar métricas: {error}</div>
       </div>
     );
   }

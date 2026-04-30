@@ -1,6 +1,6 @@
 # CRM · Atendimentos via WhatsApp por agentes de IA
 
-App fullstack em **Node/Express + React (Vite)** que exibe métricas dos atendimentos do mês corrente. Em produção o Express serve a API **e** o build estático do React na mesma porta — pronto pra deploy em hosts Node single-app (ex.: Cloudfy).
+Dashboard React (Vite + Recharts) com métricas de atendimentos feitos por agentes de IA via WhatsApp. Os dados são gerados de forma determinística no próprio frontend (mock baseado no mês corrente) — app totalmente estático, sem backend.
 
 ## Métricas exibidas
 
@@ -9,74 +9,45 @@ App fullstack em **Node/Express + React (Vite)** que exibe métricas dos atendim
 - Horário comercial × fora do horário no mês (gráfico de pizza)
 - Conversas por agente (gráfico de barras horizontal)
 
-> Os dados são gerados de forma determinística no backend (mock) com base no mês atual — sem necessidade de banco.
-
 ## Estrutura
 
 ```
 crmTeste/
-├── package.json     # raiz: deps do backend + scripts build/start
-├── backend/
-│   └── server.js    # Express: API + serve frontend/dist em produção
-└── frontend/        # React + Vite, build vai para frontend/dist
+└── frontend/
+    ├── package.json
+    ├── vite.config.js
+    └── src/
+        ├── App.jsx
+        ├── App.css
+        ├── lib/metrics.js        # geração de métricas mock
+        └── components/           # MetricCard + 3 gráficos
 ```
 
 ## Rodar localmente
 
-### Modo produção (um único processo)
-
 ```bash
+cd frontend
 npm install
-npm run build
-npm start
+npm run dev      # http://localhost:5173
 ```
 
-App em `http://localhost:3001`.
-
-### Modo desenvolvimento (com hot-reload)
-
-Dois terminais:
+## Build de produção
 
 ```bash
-# terminal 1 — backend
+cd frontend
 npm install
-npm run dev:backend
-
-# terminal 2 — frontend (proxy /api → backend)
-npm run dev:frontend
+npm run build    # gera frontend/dist
+npm run preview  # preview local de dist
 ```
 
-App em `http://localhost:5173`.
+## Deploy no Cloudfy (GitHub source)
 
-## Deploy no Cloudfy
-
-Configurações:
+Em **Build e deploy**:
 
 | Campo | Valor |
 |---|---|
-| **Versão do Node** | Node 18 |
-| **Diretório Raiz** | `/` |
-| **Comando de Instalação** | `npm install` (auto) |
-| **Comando de Build** | `npm run build` (auto) |
-| **Diretório de Saída** | *(deixar em branco — não é estático)* |
-
-O Cloudfy vai rodar `npm install` → `npm run build` → `npm start`. O Express escuta na porta de `process.env.PORT`.
-
-## Endpoint
-
-`GET /api/metrics`:
-
-```json
-{
-  "referenceMonth": "2026-04",
-  "total": 759,
-  "byDayOfWeek": [{ "day": "Domingo", "total": 74 }, ...],
-  "businessHours": [
-    { "name": "Horário comercial", "value": 457 },
-    { "name": "Fora do horário", "value": 302 }
-  ],
-  "byAgent": [{ "agent": "Atlas", "total": 167 }, ...]
-}
-```
-
-Horário comercial = seg–sex, 09h–18h.
+| Versão do Node | Node 18 |
+| Diretório Raiz | `frontend` |
+| Comando de Instalação | *em branco (auto = `npm install`)* |
+| Comando de Build | *em branco (auto = `npm run build`)* |
+| Diretório de Saída | `dist` |
